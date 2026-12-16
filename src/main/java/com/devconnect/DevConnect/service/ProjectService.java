@@ -1,26 +1,29 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Project;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
+import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 
 import java.util.List;
-import java.util.Map;
 
 public interface ProjectService {
 
-    public List<Project> getAllProjects();
+    List<ProjectResponseDTO> getAllProjects();
 
-    public Project getProjectById(Long id);
+    ProjectResponseDTO getProjectById(Long id);
 
-    public List<Project> getProjectsBySkill( String skill);
+    /** Case-insensitive search on the project's tech stack; an empty list means "no match". */
+    List<ProjectResponseDTO> getProjectsBySkill(String skill);
 
-    public List<Project> getProjectsByDeveloperId( Long id);
+    /** Projects owned by the developer. @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if the developer is unknown */
+    List<ProjectResponseDTO> getProjectsByDeveloperId(Long developerId);
 
-    public Project createProject(Project project);
+    ProjectResponseDTO createProject(CreateProjectRequestDTO request);
 
-    public Project replaceProject(Long id, Project project);
+    /** PUT: full update. */
+    ProjectResponseDTO replaceProject(Long id, UpdateProjectRequestDTO request);
 
-    public Project updateProject(Long id, Map<String, Object> updatedValues);
-
+    /** PATCH: partial update, omitted fields stay unchanged. */
+    ProjectResponseDTO updateProject(Long id, PatchProjectRequestDTO request);
 }
