@@ -79,12 +79,15 @@ public class Project {
         return techStack;
     }
 
+    /** Replaces the project's tech stack with the given list (used by create/PUT/PATCH). */
     public void setTechStack(List<Skill> techStack) {
-        if(this.techStack == null){
+        List<Skill> copy = techStack == null ? new ArrayList<>() : new ArrayList<>(techStack);
+        if (this.techStack == null) {
             this.techStack = new ArrayList<>();
+        } else {
+            this.techStack.clear();
         }
-
-        this.techStack.addAll(techStack);
+        this.techStack.addAll(copy);
     }
 
     public Developer getOwner() {

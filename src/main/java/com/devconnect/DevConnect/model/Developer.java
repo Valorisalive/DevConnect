@@ -14,8 +14,7 @@ public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "developer_id",
-            insertable = false)
+    @Column(name = "developer_id")
     private Long developerId;
 
 //    @EmbeddedId
@@ -36,7 +35,8 @@ public class Developer {
     private String phoneNumber;
 
     @Column(name = "bio",
-            nullable = false)
+            nullable = false,
+            length = 2000)
     private String bio;
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -133,6 +133,17 @@ public class Developer {
         return skills;
     }
 
+    /** Replaces the developer's skills with the given list (used by PUT/PATCH). */
+    public void setSkills(List<Skill> skills) {
+        List<Skill> copy = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        } else {
+            this.skills.clear();
+        }
+        this.skills.addAll(copy);
+    }
+
     public void addSkills(List<Skill> skills) {
         if(this.skills == null) {
             this.skills = new ArrayList<>();
@@ -202,6 +213,6 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
-        return projectsOwned.size();
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }
