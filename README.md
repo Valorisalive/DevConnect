@@ -1,6 +1,6 @@
 # DevConnect – Lab 01
 
-**Group:** A  <!-- confirm: starter uses database `devconnecta` -->
+**Group:** A
 **Stack:** Spring Boot 4.1.2, Java 17, Spring Data JPA (Hibernate), PostgreSQL
 
 REST API for two modules, **Developer** and **Project**, with request/response DTOs, a service layer with
@@ -16,19 +16,27 @@ CREATE DATABASE devconnecta OWNER devconnect_a;
 Tables are created/updated automatically (`spring.jpa.hibernate.ddl-auto=update`), and data is kept between restarts.
 
 ### Credentials (not stored in the repo)
-`application.properties` reads the connection from environment variables:
+`application.properties` reads the connection from environment variables. **Set all three** to match the database above
+(the built-in defaults are only a fallback for a local database called `devconnect` owned by `postgres`):
 
-| Variable | Default | Notes |
+| Variable | Default in `application.properties` | Value to use for this setup |
 |---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/devconnecta` | |
-| `DB_USERNAME` | `devconnect_a` | |
-| `DB_PASSWORD` | *(none – required)* | the app will not start without it |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/devconnect` | `jdbc:postgresql://localhost:5432/devconnecta` |
+| `DB_USERNAME` | `postgres` | `devconnect_a` |
+| `DB_PASSWORD` | *(none – required)* | the password you chose; the app will not start without it |
 
 ```bash
-export DB_PASSWORD='<your-password>'      # PowerShell: $env:DB_PASSWORD='<your-password>'
+export DB_URL='jdbc:postgresql://localhost:5432/devconnecta'
+export DB_USERNAME='devconnect_a'
+export DB_PASSWORD='<your-password>'
 ./mvnw spring-boot:run
 ```
+PowerShell: `$env:DB_URL='...'; $env:DB_USERNAME='devconnect_a'; $env:DB_PASSWORD='<your-password>'`
+
 The app listens on `http://localhost:8080`. Health check: `GET /health`.
+
+> **Tests:** `DevConnectApplicationTests.contextLoads()` starts the full Spring context, so it needs the database and the
+> three variables above. Run `./mvnw spring-boot:run` for normal use; use `./mvnw -DskipTests package` to build without a database.
 
 ### Seeded skills
 Skills have no controller in this lab. On the first start (empty `skills` table) `SkillDataLoader` inserts:
@@ -124,7 +132,7 @@ skills[{id,name,category}], activeProjectCount, createdAt, updatedAt`.
 Import `postman/DevConnect-Lab01.postman_collection.json` into Postman (variable `baseUrl` = `http://localhost:8080`) and run the
 **Developers** folder, then **Projects** – each request carries assertions on status and body. Use a fresh database so the seeded skill ids are 1–8.
 
-Checklist (tick after running – see "Status of verification" below):
+Checklist – tick each box only after running it; record the date and result in the table below.
 
 - [ ] Developer: create → retrieve by id → list
 - [ ] Developer: PUT full update; PATCH one field and confirm other fields and `createdAt` unchanged; PATCH with `null` and with a blank name
@@ -136,9 +144,18 @@ Checklist (tick after running – see "Status of verification" below):
 - [ ] Inspect JSON: no `projectsOwned`, `members`, `developers`, `projects` or recursive structures
 
 ### Status of verification
-<!-- Replace with what you actually ran, e.g. "All items above checked on <date> with Postman." and list anything that failed. -->
+| Item | Date | Tool | Result |
+|---|---|---|---|
+| Developers folder (13 requests) | `<date>` | Postman | `<e.g. 13/13 passed>` |
+| Projects folder (15 requests) | `<date>` | Postman | `<e.g. 15/15 passed>` |
+| Restart persistence | `<date>` | Postman / psql | `<e.g. records still present>` |
+
+Failures or things that behaved unexpectedly: `<none / describe>`
 
 ### Incomplete work / limitations
-<!-- Write "None" or list anything you did not finish. -->
 * Skills can only be referenced (seeded list); there is no skills endpoint.
+* "Projects by developer" returns projects the developer **owns**. `ProjectMember` is mapped in the model but has no endpoints in this lab.
+* `activeProjectCount` counts owned projects.
+* The "one title per owner" rule is enforced in the service only (no database unique constraint).
 * List endpoints are not paginated; Bean Validation errors use Spring's default 400 body (no global handler) – per lab scope.
+* No other required work is missing. <!-- edit this line if that changes -->
